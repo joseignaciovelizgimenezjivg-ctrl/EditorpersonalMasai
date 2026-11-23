@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10121b">
+  <title>Massai — Edición de video</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 18% 18%, rgb(126 91 255 / 18%), transparent 38%),
+        radial-gradient(ellipse at 88% 84%, rgb(27 211 137 / 10%), transparent 34%),
+        #10121b;
+      color: #f7f7fb;
+    }
+
+    main {
+      width: min(100%, 680px);
+      padding: clamp(32px, 8vw, 64px);
+      text-align: center;
+      border: 1px solid rgb(255 255 255 / 10%);
+      border-radius: 28px;
+      background: rgb(25 27 39 / 88%);
+      box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+    }
+
+    .icon {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 28px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #29243f, #1d2030);
+      color: #b7a5ff;
+      font-size: 32px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #b7a5ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 6vw, 3.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+    }
+
+    .welcome {
+      margin: 22px auto 30px;
+      max-width: 520px;
+      color: #c4c5d0;
+      font-size: clamp(1rem, 2.8vw, 1.15rem);
+      line-height: 1.75;
+    }
+
+    .whatsapp {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 24px;
+      border-radius: 14px;
+      background: #1fc77a;
+      color: #07180f;
+      font-size: 1rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .whatsapp:hover {
+      transform: translateY(-2px);
+      background: #35dc8f;
+    }
+
+    .whatsapp:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .whatsapp svg {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      fill: currentColor;
+    }
+
+    .note {
+      margin: 18px 0 0;
+      color: #9294a3;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px; }
+      main { padding: 36px 24px; border-radius: 22px; }
+      .whatsapp { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">✂</div>
+    <p class="eyebrow">Edición de video</p>
+    <h1>¡Hola! Bienvenido</h1>
+    <p class="welcome">
+      Soy Massai, editor de video, y te quiero ayudar en tus videos siempre y
+      cuando no sean largos, ya que hasta ahora solo hago videos cortos.
+    </p>
+
+    <a
+      class="whatsapp"
+      href="https://wa.me/584225690194?text=Hola%2C%20Massai.%20Quiero%20consultar%20sobre%20la%20edici%C3%B3n%20de%20un%20video."
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Escríbeme al WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.52 3.48A11.85 11.85 0 0 0 12.08 0C5.5 0 .14 5.35.14 11.94c0 2.1.55 4.15 1.6 5.96L.05 24l6.25-1.64a11.94 11.94 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.5-8.41ZM12.08 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.45 4.44-9.88 9.89-9.88a9.8 9.8 0 0 1 6.99 2.9 9.8 9.8 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.8-1.49-1.78-1.66-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.35.2 1.86.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.08-.12-.27-.2-.57-.35Z"/> 
+      </svg>
+      Escríbeme al WhatsApp
+    </a>
+
+    <p class="note">Videos cortos, editados con dedicación.</p>
+  </main>
+</body>
+</html>
