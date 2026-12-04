@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function ownsOrder() { return signedIn() && resource.data.ownerUid == request.auth.uid; }
+    function validPackage(id) { return id in ['110','341','572','1166','2376','6138']; }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','playerId','packageId','diamonds','status','promoDecision','amountDue','reference','receiptPath','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.matches('^[0-9]{5,24}$')
+        && validPackage(request.resource.data.packageId)
+        && request.resource.data.diamonds is int
+        && request.resource.data.status == 'promo_review'
+        && request.resource.data.promoDecision == null
+        && request.resource.data.amountDue == null
+        && request.resource.data.reference == null
+        && request.resource.data.receiptPath == null
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin() || ownsOrder();
+      allow update: if isAdmin() || (ownsOrder()
+        && resource.data.status == 'waiting_payment'
+        && request.time < resource.data.promoResolvedAt + duration.value(2, 'h')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reference','receiptPath','status','paymentSubmittedAt'])
+        && request.resource.data.status == 'payment_review'
+        && request.resource.data.reference is string
+        && request.resource.data.reference.size() >= 3
+        && request.resource.data.reference.size() <= 40
+        && request.resource.data.receiptPath is string
+        && request.resource.data.paymentSubmittedAt == request.time);
+      allow delete: if isAdmin();
+    }
+  }
+}
