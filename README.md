@@ -1,27 +1,13 @@
 # LYPG - Recargas de FF
 
-Tienda web responsiva con catálogo Free Fire, flujo numerado en dos columnas, resumen de pedido en vivo y panel de administración. Los pedidos y las imágenes comprimidas se escriben directamente en Firestore; no hay modo de pedidos local. `localStorage` se usa únicamente para persistir la sesión visual del panel de administrador (`lypg_admin_logged`).
+Aplicación estática para GitHub Pages que usa Firebase Web SDK CDN 10.14.1 y Cloud Firestore. Pedidos, consultas, comprobantes Base64 y cambios de estado se guardan en la colección `pedidos`; las vistas de administración y el estado del pedido usan `onSnapshot`.
 
-## Conectar Firebase
+## Configuración
 
-1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/) y registra una aplicación Web.
-2. En `index.html`, reemplaza todos los valores `PEGA_AQUI_*` del objeto `firebaseConfig` por la configuración Web que entrega Firebase.
-3. Crea una base de datos Cloud Firestore.
-4. Publica el sitio por HTTPS y agrega su dominio a los dominios autorizados del proyecto si corresponde.
-5. En la consola del navegador, revisa los mensajes si Firestore rechaza una lectura o escritura. La página muestra el error en vez de quedarse en “Conectando”.
+El objeto `firebaseConfig` en `index.html` ya contiene la configuración proporcionada. Firebase Authentication y Storage no se usan. Sirve la página por HTTPS (GitHub Pages lo hace automáticamente) y crea Cloud Firestore en Firebase Console.
 
-## Importante: control de acceso
+## Aviso de seguridad crítico antes de publicar pedidos reales
 
-El panel conserva el requisito de contraseña `administradorlypgv` en el código de navegador. **No es una autenticación segura**: la contraseña y el flag `localStorage` pueden ser inspeccionados o modificados por cualquier visitante. Firestore no puede confiar en ese flag ni en una contraseña comprobada solo en JavaScript.
+El acceso admin solicitado (`administradorlypgv` + `localStorage`) solo oculta/muestra la interfaz en el navegador; no autentica al administrador ante Firestore. La contraseña está en el JavaScript público y cualquiera puede verla, cambiar el flag local o llamar a Firestore desde la consola. Sin autenticación real, las reglas de Firestore no pueden distinguir al admin de un comprador. Por ello, **no publiques reglas abiertas y no uses esta configuración para almacenar IDs o comprobantes reales**. Para una operación real, configura Firebase Authentication con rol administrador y reglas restrictivas, o un backend/Cloud Function que valide las decisiones admin. El API key de configuración Web identifica el proyecto; las reglas son las que protegen la base de datos.
 
-Los pedidos contienen IDs de jugador y comprobantes de pago. No configures Firestore con reglas públicas de lectura/escritura para que “funcione”; cualquiera podría descargar comprobantes, cambiar tarifas o marcar pedidos como entregados. Para datos reales, debe añadirse Firebase Authentication con rol administrador y reglas seguras (o un backend/Cloud Functions que valide las acciones). El flujo del código cliente ya está preparado para Firestore, pero sus reglas de seguridad deben configurarse conscientemente antes de operar.
-
-## Flujo implementado
-
-- El cliente selecciona uno de los seis paquetes y crea una consulta de promo.
-- Firestore actualiza el cliente en tiempo real cuando el admin elige promo válida o tarifa normal.
-- El cliente envía referencia y comprobante convertido a JPEG Base64 en canvas (máximo 700 px, calidad 0.7) y la consulta cambia a verificación de pago.
-- El administrador puede confirmar **Compra Hecha** o **Pago no recibido**; el estado aparece en el resumen del cliente y ofrece WhatsApp directo si se rechaza.
-- El comprobante se almacena dentro del documento de Firestore, por lo que se comprime y limita para no exceder el límite de tamaño por documento. Para producción es preferible Firebase Storage con acceso privado.
-
-Las decisiones de promo y pago son manuales. La página no comprueba transferencias bancarias ni recarga diamantes automáticamente.
+Las imágenes se redimensionan a 700 px de ancho, JPEG calidad 0.7 y Base64. Se limita la longitud antes de guardar para respetar el máximo de tamaño de documento de Firestore. La aplicación no verifica transferencias ni realiza recargas automáticamente.
