@@ -1,44 +1,19 @@
-# LYPG - Recargas de FF: instalación Firebase
+# LYPG - Recargas de FF
 
-La página incluye catálogo, solicitudes de promo, pago móvil, subida privada de comprobantes a Storage y panel de administración en tiempo real. Antes de usarla hay que conectar un proyecto Firebase; `index.html` contiene configuración de ejemplo, no credenciales funcionales.
+Tienda web responsiva para Free Fire. El catálogo está renderizado directamente en HTML para que los seis paquetes aparezcan incluso sin Firebase. El flujo permite seleccionar paquete, consultar promo, aprobar tarifa, subir comprobante redimensionado y confirmar la entrega.
 
-## 1. Crear y configurar Firebase
+## Modo de prueba local (predeterminado)
 
-1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/) y registra una aplicación Web.
-2. Copia la configuración Web y reemplaza en `index.html` los valores `REEMPLAZA_*` del objeto `firebaseConfig`. La clave web de Firebase no es una contraseña; la seguridad depende de Authentication y las reglas.
-3. En **Authentication → Sign-in method**, activa **Anonymous** y **Email/Password**.
-4. Crea **Cloud Firestore** y **Storage** en la misma región. Publica `firestore.rules` y `storage.rules` en sus respectivas secciones Rules.
-5. En Firebase Authentication crea la cuenta del administrador. Usa una contraseña fuerte y única; no pongas una contraseña compartida ni un secreto en el HTML.
-6. Asigna el custom claim `admin: true` a la cuenta. Desde un entorno privado con Firebase Admin SDK (nunca en el navegador), ejecuta un script como:
+Sin credenciales Firebase en `index.html`, la aplicación usa `localStorage` y funciona en el mismo navegador y dispositivo. El cliente puede crear la solicitud y el panel local puede aprobarla, recibir la captura y marcar la compra hecha. No hay sincronización entre dispositivos ni una bandeja compartida con otros clientes.
 
-```js
-const { initializeApp, applicationDefault } = require('firebase-admin/app');
-const { getAuth } = require('firebase-admin/auth');
-initializeApp({ credential: applicationDefault() });
-getAuth().getUserByEmail('ADMIN_EMAIL').then(async user => {
-  await getAuth().setCustomUserClaims(user.uid, { admin: true });
-  console.log('Claim admin configurado; cierra y vuelve a iniciar sesión.');
-});
-```
+Contraseña solicitada del panel: `administradorlypgv`. El flag de sesión se guarda como `lypg_admin_logged=true` hasta pulsar Cerrar sesión. **Esta contraseña está en el JavaScript público y solo sirve para demostración: no protege realmente el panel ni los pedidos.** No uses esta modalidad para capturas o datos financieros reales en una web pública.
 
-Configura credenciales del Admin SDK solo en un entorno privado que controles. Nunca publiques claves de service account en este repositorio.
+## Activar sincronización Firestore
 
-## 2. Publicar
+1. Crea un proyecto Firebase y una app Web; copia la configuración en el objeto `firebaseConfig` de `index.html`.
+2. Crea Firestore y configura reglas que limiten creación, lectura y actualización a clientes/administradores autorizados.
+3. La versión actual solo integra Firebase Web SDK de Firestore y no incluye Firebase Authentication, a petición del flujo de demo. Para usarlo con pedidos reales hace falta una capa de servidor/Cloud Functions que autentique al cliente y autorice acciones de administrador. **No publiques reglas Firestore abiertas** (`allow read, write: if true`): cualquier persona podría leer IDs y comprobantes, cambiar tarifas o marcar pedidos como entregados.
+4. La foto se reduce a un máximo de 700 px de ancho, JPEG calidad 0.7 y se guarda como Base64 dentro del documento. Firestore limita los documentos a 1 MiB; verifica que la captura resultante quepa. Para producción, usa Firebase Storage con reglas privadas y autenticación.
+5. Asegúrate de servir el sitio por HTTPS y agregar el dominio a Firebase.
 
-Sube los archivos a la raíz del repositorio y publica con GitHub Pages. En Firebase Console, agrega el dominio de GitHub Pages en **Authentication → Settings → Authorized domains**. Recarga la página después de sustituir la configuración.
-
-## 3. Flujo que implementa
-
-- El cliente crea una consulta de promo vinculada a su Firebase Anonymous Auth UID.
-- El administrador decide promo o tarifa normal; esa decisión fija el monto en Firestore.
-- El cliente carga referencia y una imagen; la imagen se sube a Storage y el pedido cambia a revisión de pago.
-- El panel escucha consultas y pagos en tiempo real. El botón **Compra hecha** marca el pedido completado.
-- La sesión de Firebase usa persistencia local del navegador. Los pedidos se asocian al usuario anónimo y al dispositivo/sesión donde se inició la compra.
-
-## Límites / seguridad
-
-- Se reemplazó el inicio por contraseña fija en HTML por Firebase Authentication y el claim de administrador. Un secreto cliente no puede proteger un panel público.
-- Los comprobantes se guardan en Storage, no en `localStorage`; las reglas limitan la lectura al propietario del pedido y al administrador.
-- El plazo de 2 horas se informa al usuario y se comprueba en reglas al enviar el comprobante. Aun así, para expiración automática y manejo operativo robusto conviene añadir Cloud Functions programadas.
-- Los datos de Pago Móvil publicados son visibles para cualquiera que visite el sitio; confirma que tienes autorización para publicarlos.
-- No se puede verificar automáticamente una transferencia real ni realizar la recarga de Garena; el administrador revisa manualmente el comprobante y entrega los diamantes.
+Los datos de pago móvil y los enlaces sociales son los indicados por el dueño. Las decisiones de promo, pago y entrega son manuales; el sitio no valida transferencias ni realiza recargas automáticamente.
