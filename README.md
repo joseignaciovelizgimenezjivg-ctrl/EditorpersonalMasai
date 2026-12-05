@@ -1,19 +1,27 @@
 # LYPG - Recargas de FF
 
-Tienda web responsiva para Free Fire. El catálogo está renderizado directamente en HTML para que los seis paquetes aparezcan incluso sin Firebase. El flujo permite seleccionar paquete, consultar promo, aprobar tarifa, subir comprobante redimensionado y confirmar la entrega.
+Tienda web responsiva con catálogo Free Fire, flujo numerado en dos columnas, resumen de pedido en vivo y panel de administración. Los pedidos y las imágenes comprimidas se escriben directamente en Firestore; no hay modo de pedidos local. `localStorage` se usa únicamente para persistir la sesión visual del panel de administrador (`lypg_admin_logged`).
 
-## Modo de prueba local (predeterminado)
+## Conectar Firebase
 
-Sin credenciales Firebase en `index.html`, la aplicación usa `localStorage` y funciona en el mismo navegador y dispositivo. El cliente puede crear la solicitud y el panel local puede aprobarla, recibir la captura y marcar la compra hecha. No hay sincronización entre dispositivos ni una bandeja compartida con otros clientes.
+1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/) y registra una aplicación Web.
+2. En `index.html`, reemplaza todos los valores `PEGA_AQUI_*` del objeto `firebaseConfig` por la configuración Web que entrega Firebase.
+3. Crea una base de datos Cloud Firestore.
+4. Publica el sitio por HTTPS y agrega su dominio a los dominios autorizados del proyecto si corresponde.
+5. En la consola del navegador, revisa los mensajes si Firestore rechaza una lectura o escritura. La página muestra el error en vez de quedarse en “Conectando”.
 
-Contraseña solicitada del panel: `administradorlypgv`. El flag de sesión se guarda como `lypg_admin_logged=true` hasta pulsar Cerrar sesión. **Esta contraseña está en el JavaScript público y solo sirve para demostración: no protege realmente el panel ni los pedidos.** No uses esta modalidad para capturas o datos financieros reales en una web pública.
+## Importante: control de acceso
 
-## Activar sincronización Firestore
+El panel conserva el requisito de contraseña `administradorlypgv` en el código de navegador. **No es una autenticación segura**: la contraseña y el flag `localStorage` pueden ser inspeccionados o modificados por cualquier visitante. Firestore no puede confiar en ese flag ni en una contraseña comprobada solo en JavaScript.
 
-1. Crea un proyecto Firebase y una app Web; copia la configuración en el objeto `firebaseConfig` de `index.html`.
-2. Crea Firestore y configura reglas que limiten creación, lectura y actualización a clientes/administradores autorizados.
-3. La versión actual solo integra Firebase Web SDK de Firestore y no incluye Firebase Authentication, a petición del flujo de demo. Para usarlo con pedidos reales hace falta una capa de servidor/Cloud Functions que autentique al cliente y autorice acciones de administrador. **No publiques reglas Firestore abiertas** (`allow read, write: if true`): cualquier persona podría leer IDs y comprobantes, cambiar tarifas o marcar pedidos como entregados.
-4. La foto se reduce a un máximo de 700 px de ancho, JPEG calidad 0.7 y se guarda como Base64 dentro del documento. Firestore limita los documentos a 1 MiB; verifica que la captura resultante quepa. Para producción, usa Firebase Storage con reglas privadas y autenticación.
-5. Asegúrate de servir el sitio por HTTPS y agregar el dominio a Firebase.
+Los pedidos contienen IDs de jugador y comprobantes de pago. No configures Firestore con reglas públicas de lectura/escritura para que “funcione”; cualquiera podría descargar comprobantes, cambiar tarifas o marcar pedidos como entregados. Para datos reales, debe añadirse Firebase Authentication con rol administrador y reglas seguras (o un backend/Cloud Functions que valide las acciones). El flujo del código cliente ya está preparado para Firestore, pero sus reglas de seguridad deben configurarse conscientemente antes de operar.
 
-Los datos de pago móvil y los enlaces sociales son los indicados por el dueño. Las decisiones de promo, pago y entrega son manuales; el sitio no valida transferencias ni realiza recargas automáticamente.
+## Flujo implementado
+
+- El cliente selecciona uno de los seis paquetes y crea una consulta de promo.
+- Firestore actualiza el cliente en tiempo real cuando el admin elige promo válida o tarifa normal.
+- El cliente envía referencia y comprobante convertido a JPEG Base64 en canvas (máximo 700 px, calidad 0.7) y la consulta cambia a verificación de pago.
+- El administrador puede confirmar **Compra Hecha** o **Pago no recibido**; el estado aparece en el resumen del cliente y ofrece WhatsApp directo si se rechaza.
+- El comprobante se almacena dentro del documento de Firestore, por lo que se comprime y limita para no exceder el límite de tamaño por documento. Para producción es preferible Firebase Storage con acceso privado.
+
+Las decisiones de promo y pago son manuales. La página no comprueba transferencias bancarias ni recarga diamantes automáticamente.
